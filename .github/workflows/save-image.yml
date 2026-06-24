@@ -1,17 +1,32 @@
-name: Save Plane AIO Image
+name: Build and Save Plane AIO Image
 
 on:
   workflow_dispatch:
 
 jobs:
-  save:
+  build-and-save:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull Plane AIO image
-        run: docker pull makeplane/plane-aio-community:latest
+      - name: Checkout Plane source
+        uses: actions/checkout@v4
+        with:
+          repository: makeplane/plane
+          ref: master
 
-      - name: Save and compress
-        run: docker save makeplane/plane-aio-community:latest | gzip > plane-aio.tar.gz
+      - name: Pull component images
+        run: |
+          docker pull makeplane/plane-frontend:latest || true
+          docker pull makeplane/plane-backend:latest || true
+          docker pull makeplane/plane-space:latest || true
+          docker pull makeplane/plane-admin:latest || true
+          docker pull makeplane/plane-live:latest || true
+          docker pull makeplane/plane-proxy:latest || true
+
+      - name: Show images
+        run: docker images
+
+      - name: Save all images
+        run: docker save $(docker images --format "{{.Repository}}:{{.Tag}}" | grep makeplane) | gzip > plane-aio.tar.gz
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
