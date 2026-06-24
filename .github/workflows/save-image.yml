@@ -1,0 +1,20 @@
+name: Save Plane AIO Image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull Plane AIO image
+        run: docker pull makeplane/plane-aio-community:latest
+
+      - name: Save and compress
+        run: docker save makeplane/plane-aio-community:latest | gzip > plane-aio.tar.gz
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plane-aio-image
+          path: plane-aio.tar.gz
